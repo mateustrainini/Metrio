@@ -105,7 +105,6 @@ Metrio/
 ├── capacitor.config.json   # Configuração de origem do Capacitor
 ├── android/                # Projeto nativo Android e configuração Capacitor
 ├── www/
-│   ├── assets/icon.png     # Cópia web do ícone/favicon
 │   ├── index.html          # Entrada e estrutura da interface
 │   ├── script.js           # Estado, persistência, resumo, filtro e despesas
 │   ├── modal*.js           # Cadastro, edição e visualização em modais

@@ -140,6 +140,13 @@ function renderMonthFilter() {
     bar.appendChild(label);
     bar.appendChild(select);
 
+    const generatePdfButton = document.createElement('button');
+    generatePdfButton.id = 'btnGeneratePdf';
+    generatePdfButton.type = 'button';
+    generatePdfButton.className = 'generate-pdf-button';
+    generatePdfButton.textContent = 'Gerar PDF';
+    bar.appendChild(generatePdfButton);
+
     const summarySection = document.querySelector('.summary-section');
     summarySection.parentNode.insertBefore(bar, summarySection);
 }
@@ -289,7 +296,7 @@ function renderExpenses() {
         return;
     }
 
-    filtered.forEach((expense, index) => {
+    filtered.forEach(expense => {
         const row = document.createElement('tr');
         row.innerHTML = `
             <td>${expense.description}</td>
@@ -298,26 +305,96 @@ function renderExpenses() {
             <td>${expense.date}</td>
             <td>
                 <div class="actions-container">
-                    <button type="button" class="action-button btnEditExpense" data-id="${expense.id}"><span class="bi bi-pencil" style="color: #ffd000;"></span></button>
-                    <button type="button" class="action-button btnDeleteExpense" data-id="${expense.id}"><span class="bi bi-trash" style="color: red;"></span></button>
+                    <button type="button" class="action-button btnEditExpense" aria-label="Editar despesa"><span class="bi bi-pencil" style="color: #ffd000;"></span></button>
+                    <button type="button" class="action-button btnDeleteExpense" aria-label="Excluir despesa"><span class="bi bi-trash" style="color: red;"></span></button>
                 </div>
             </td>
         `;
         expenseTableBody.appendChild(row);
 
-        let btnEditExpense = row.querySelector('.btnEditExpense');
-        btnEditExpense.addEventListener('click', () => { openEditExpenseModal(index) });
+        const btnEditExpense = row.querySelector('.btnEditExpense');
+        btnEditExpense.addEventListener('click', () => openEditExpenseModal(expense));
 
-        let btnDeleteExpense = row.querySelector('.btnDeleteExpense');
-        btnDeleteExpense.addEventListener('click', () => { deleteExpense(index) });
+        const btnDeleteExpense = row.querySelector('.btnDeleteExpense');
+        btnDeleteExpense.addEventListener('click', () => deleteExpense(expense));
     });
 }
 
-function deleteExpense(index) {
-    data.expenses.splice(index, 1);
+function deleteExpense(expense) {
+    openDeleteConfirmation('despesa', expense, () => {
+        const index = data.expenses.indexOf(expense);
+        if (index === -1) return;
 
-    saveData();
-    refreshUI();
+        data.expenses.splice(index, 1);
+        saveData();
+        refreshUI();
+    });
+}
+
+function openDeleteConfirmation(itemType, item, onConfirm) {
+    const fog = document.createElement('div');
+    fog.className = 'modal-fog';
+    fog.innerHTML = `
+        <div class="modal confirmation-modal" role="dialog" aria-modal="true" aria-labelledby="delete-confirmation-title">
+            <button type="button" class="modal-close" aria-label="Fechar">&times;</button>
+            <h2 id="delete-confirmation-title">Confirmar exclusão</h2>
+            <p class="confirmation-message">Tem certeza de que deseja excluir este ${itemType}?</p>
+            <dl class="confirmation-details">
+                <div><dt>Descrição</dt><dd data-item-description></dd></div>
+                <div><dt>Categoria</dt><dd data-item-category></dd></div>
+                <div><dt>Valor</dt><dd data-item-amount></dd></div>
+                <div><dt>Data</dt><dd data-item-date></dd></div>
+            </dl>
+            <div class="modal-actions">
+                <button type="button" class="cancel-delete">Cancelar</button>
+                <button type="button" class="confirm-delete">Excluir</button>
+            </div>
+        </div>
+    `;
+
+    const categoryLabels = itemType === 'despesa' ? categoryExpenseLabels : categoryEarningLabels;
+    fog.querySelector('[data-item-description]').textContent = item.description || 'Sem descrição';
+    fog.querySelector('[data-item-category]').textContent = categoryLabels[item.category] || item.category || 'Não informada';
+    fog.querySelector('[data-item-amount]').textContent = formatCurrency(item.amount);
+    const date = item.date || (item.createdAt ? formatDateOnly(item.createdAt.slice(0, 10)) : '');
+    fog.querySelector('[data-item-date]').textContent = date || 'Não informada';
+
+    document.body.appendChild(fog);
+    requestAnimationFrame(() => fog.classList.add('show'));
+
+    function close() {
+        fog.classList.remove('show');
+        fog.removeEventListener('keydown', onKey);
+        setTimeout(() => fog.remove(), 240);
+    }
+
+    function onKey(event) {
+        if (event.key === 'Escape') close();
+    }
+
+    fog.querySelector('.modal-close').addEventListener('click', close);
+    fog.querySelector('.cancel-delete').addEventListener('click', close);
+    fog.querySelector('.confirm-delete').addEventListener('click', () => {
+        onConfirm();
+        close();
+    });
+    fog.addEventListener('click', event => {
+        if (event.target === fog) close();
+    });
+    fog.addEventListener('keydown', onKey);
+    fog.querySelector('.cancel-delete').focus();
+}
+
+function removeEarning(earning, afterDelete) {
+    openDeleteConfirmation('ganho', earning, () => {
+        const index = data.earnings.indexOf(earning);
+        if (index === -1) return;
+
+        data.earnings.splice(index, 1);
+        saveData();
+        refreshUI();
+        if (afterDelete) afterDelete();
+    });
 }
 
 function refreshUI() {

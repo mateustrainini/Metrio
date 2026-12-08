@@ -1,7 +1,7 @@
 let pieChart = null;
 
 function renderPieChart() {
-    const despesasMes = data.expenses.filter(e => e.month === selectedMonth);
+    const despesasMes = getFilteredExpenses();
 
     const expenAlimentacao = despesasMes
         .filter(e => e.category === "alimentacao")

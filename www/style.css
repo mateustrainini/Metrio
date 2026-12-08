@@ -78,6 +78,14 @@ body {
 
 /* Ajuste opcional para telas muito pequenas (Smartphones) */
 @media (max-width: 480px) {
+    .month-filter-bar {
+        flex-wrap: wrap;
+    }
+
+    .month-filter-bar select {
+        flex: 1 1 190px;
+    }
+
     .action-buttons button,
     .action-buttons #btnEditEconomy {
         padding: 6px 4px;
@@ -100,7 +108,17 @@ body {
 }
 
 .month-filter-bar select {
+    width: auto;
+    min-width: 220px;
     max-width: 260px;
+    padding-right: 42px;
+}
+
+.generate-pdf-button {
+    width: auto;
+    padding: 10px 16px;
+    white-space: nowrap;
+    background: #3170ff;
 }
 
 .app-header h1 {
@@ -392,6 +410,59 @@ td:last-child {
 
 .modal .table-wrapper {
     margin-top: 10px;
+}
+
+.confirmation-modal {
+    width: min(480px, 95%);
+}
+
+.confirmation-message {
+    color: var(--muted);
+    margin: 12px 0 18px;
+}
+
+.confirmation-details {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: rgba(8, 18, 34, 0.65);
+}
+
+.confirmation-details div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.confirmation-details dt {
+    color: var(--muted);
+}
+
+.confirmation-details dd {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.modal-actions button {
+    width: auto;
+    min-width: 120px;
+}
+
+.modal-actions .cancel-delete {
+    background: #33445e;
+}
+
+.modal-actions .confirm-delete {
+    background: #b4233b;
 }
 
 /* Styled round close button for modals */

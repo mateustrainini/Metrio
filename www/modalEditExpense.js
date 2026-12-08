@@ -1,14 +1,13 @@
-function openEditExpenseModal(index) {
+function openEditExpenseModal(expense) {
     if (document.querySelector('.modal-fog')) return;
-
-    let expense = data.expenses[index];
+    if (!data.expenses.includes(expense)) return;
 
     const fog = document.createElement('div');
     fog.className = 'modal-fog';
     fog.innerHTML = `
         <div class="modal" role="dialog" aria-modal="true">
             <button class="modal-close" aria-label="Fechar">&times;</button>
-            <h2>Adicionar Despesa</h2>
+            <h2>Editar Despesa</h2>
             <form id="expense-modal-form" class="expense-form">
                 <div class="form-row">
                     <label for="modal-description">Descrição</label>
@@ -33,7 +32,7 @@ function openEditExpenseModal(index) {
                     <input type="date" id="modal-date" name="date" required>
                 </div>
                 <div class="form-actions">
-                    <button type="submit">Adicionar</button>
+                    <button type="submit">Salvar alterações</button>
                 </div>
             </form>
         </div>
@@ -64,7 +63,12 @@ function openEditExpenseModal(index) {
     inputDescription.value = expense.description;
     selectCategory.value = expense.category;
     inputValue.value = expense.amount;
-    inputDate.value = expense.dateISO;
+    const dateISO = expense.dateISO || (
+        /^\d{2}\/\d{2}\/\d{4}$/.test(expense.date || '')
+            ? expense.date.split('/').reverse().join('-')
+            : expense.date
+    );
+    inputDate.value = dateISO || '';
 
     form.addEventListener('submit', event => {
         event.preventDefault();
@@ -81,6 +85,7 @@ function openEditExpenseModal(index) {
         expense.amount = amount;
         expense.date = formatDateOnly(dateValue);
         expense.dateISO = dateValue;
+        expense.month = getMonthKey(dateValue);
 
         saveData();
         refreshUI();

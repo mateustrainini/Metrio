@@ -130,7 +130,7 @@ function renderMonthFilter() {
         selectedMonth = select.value;
         renderExpenses();
         recalcSummary();
-        renderPieChart();
+        renderCharts();
     });
 
     const label = document.createElement('label');
@@ -401,6 +401,7 @@ function refreshUI() {
     renderMonthFilter();
     renderExpenses();
     recalcSummary();
+    if (typeof renderCharts === 'function') renderCharts();
 }
 
 function init() {

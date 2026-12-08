@@ -1,170 +1,92 @@
 # Atualizar o app Android com Capacitor
 
-Este tutorial serve para quando você **já fez alterações no HTML, CSS ou JavaScript** e quer colocar essas alterações na versão Android usando o Capacitor.
+Use este fluxo depois de alterar HTML, CSS ou JavaScript em `www/`.
 
-## 1. Abra o terminal na pasta do projeto
+## 1. Abra o terminal na raiz do Metrio
 
-```bash
-cd C:\wamp64\www\controleDeGastos
+```powershell
+Set-Location C:\wamp64\www\Metrio
 ```
 
-Confirme que está na pasta correta:
+Confirme que existem `package.json`, `capacitor.config.json`, `android/` e `www/index.html`.
 
-```bash
-dir
-```
+## 2. Confira a configuração do Capacitor
 
-Você deve encontrar `package.json`, o arquivo de configuração do Capacitor e a pasta `android`.
-
-## 2. Verifique o `webDir`
-
-O Capacitor precisa saber onde está o `index.html`.
-
-No seu projeto, se o `index.html` estiver diretamente na raiz, use:
-
-```json
-"webDir": "."
-```
-
-Se estiver dentro de `www`, use:
-
-```json
-"webDir": "www"
-```
-
-## 3. Sincronize as alterações
-
-Depois de alterar HTML, CSS ou JavaScript:
-
-```bash
-npx cap sync
-```
-
-Esse é o comando principal do fluxo de atualização: ele sincroniza os arquivos web com o projeto Android e atualiza as dependências/plugins nativos.
-
-Se quiser apenas copiar os arquivos web:
-
-```bash
-npx cap copy
-```
-
-Para o uso normal, prefira `npx cap sync`.
-
-## 4. Abra o projeto Android
-
-Depois que o `sync` terminar sem erros:
-
-```bash
-npx cap open android
-```
-
-O projeto será aberto no Android Studio.
-
-## 5. Teste no celular
-
-Com o celular conectado por USB e a **Depuração USB** ativada:
-
-1. Abra o projeto no Android Studio.
-2. Aguarde a sincronização do Gradle terminar.
-3. Selecione seu celular como dispositivo.
-4. Clique em **Run ▶**.
-
-O Android Studio compilará e instalará a versão atualizada.
-
-## 6. Fluxo normal depois de uma alteração
-
-Se você só alterou HTML, CSS ou JavaScript:
-
-```bash
-cd C:\wamp64\www\controleDeGastos
-npx cap sync
-npx cap open android
-```
-
-Depois execute o aplicativo novamente pelo Android Studio.
-
-## 7. Se aparecer o erro `www` não existe
-
-Exemplo:
-
-```text
-Could not find the web assets directory: .\www.
-```
-
-Isso significa que o `webDir` está apontando para `www`, mas essa pasta não existe.
-
-Se o seu `index.html` está na raiz, configure:
+O único arquivo de configuração de origem fica na raiz do projeto: [`capacitor.config.json`](./capacitor.config.json). A configuração deste projeto aponta para `www/`:
 
 ```json
 {
-  "appId": "com.mateus.controlegastos",
-  "appName": "Controle de Gastos",
-  "webDir": "."
+  "appId": "com.mt.metrio",
+  "appName": "Metrio",
+  "webDir": "www"
 }
 ```
 
-Depois:
+Não altere `webDir` para `.`: o `index.html` está dentro de `www/`. O `npx cap sync android` gera a cópia usada em runtime em `android/app/src/main/assets/capacitor.config.json`; não crie nem edite essa cópia manualmente.
 
-```bash
-npx cap sync
+## 3. Sincronize os arquivos web
+
+Na raiz do projeto, execute:
+
+```powershell
+npx cap sync android
 ```
 
-## 8. Se aparecer `capacitor.settings.gradle` ausente
+Esse comando copia os arquivos de `www/` para a plataforma Android e sincroniza plugins e dependências nativas. Se precisar apenas copiar os arquivos web, use:
 
-Se aparecer:
-
-```text
-Could not read script
-android\capacitor.settings.gradle
-as it does not exist
+```powershell
+npx cap copy android
 ```
 
-não crie esse arquivo manualmente.
+## 4. Abra e execute no Android Studio
 
-Feche o Android Studio e, se a pasta `android` for somente o projeto gerado pelo Capacitor e você não tiver alterações manuais importantes nela, regenere a plataforma:
-
-```bash
-rmdir /s /q android
-npx cap add android
-npx cap sync
-```
-
-## Fluxo resumido
-
-Sempre que fizer alterações no código:
-
-```bash
-cd C:\wamp64\www\controleDeGastos
-npx cap sync
+```powershell
 npx cap open android
 ```
 
-Depois:
+No Android Studio:
 
-```text
-Android Studio
-    ↓
-Selecionar celular
-    ↓
-Run ▶
-    ↓
-Aplicativo atualizado
+1. Aguarde a sincronização do Gradle.
+2. Selecione um dispositivo ou emulador.
+3. Execute o app com **Run ▶**.
+
+## Ícone e favicon
+
+O ícone de origem usado pelos recursos Android fica em `assets/icon.png`. A página web referencia `www/assets/icon.png`; ao substituir o ícone, atualize também a cópia web:
+
+```powershell
+Copy-Item assets\icon.png www\assets\icon.png -Force
 ```
 
-## Importante
+Depois, sincronize a plataforma Android com `npx cap sync android`.
 
-Você **não precisa executar `npx cap init` novamente** a cada atualização.
+## Problemas comuns
 
-Também não precisa executar `npx cap add android` novamente se a plataforma Android já existe e está funcionando.
+### A CLI não encontra `www/`
 
-Esses comandos são principalmente para a configuração inicial.
+Execute os comandos na raiz `C:\wamp64\www\Metrio` e confirme que `capacitor.config.json` contém `"webDir": "www"` e que `www/index.html` existe.
 
-No dia a dia, o comando que você mais usará será:
+### Configuração ou arquivos Gradle do Capacitor ausentes
 
-```bash
-npx cap sync
+Confirme que as dependências foram instaladas e execute novamente:
+
+```powershell
+npm install
+npx cap sync android
 ```
 
-## Referência
+Arquivos como `android/capacitor.settings.gradle` são gerados pelo Capacitor; não os crie ou substitua manualmente sem necessidade. Evite apagar a pasta `android`, pois ela pode conter configurações nativas.
 
-Documentação oficial do Capacitor: https://capacitorjs.com/docs
+## Fluxo resumido
+
+Depois de alterações em `www/`:
+
+```powershell
+Set-Location C:\wamp64\www\Metrio
+npx cap sync android
+npx cap open android
+```
+
+Não é necessário executar `npx cap init` nem `npx cap add android` a cada atualização.
+
+Documentação oficial: https://capacitorjs.com/docs

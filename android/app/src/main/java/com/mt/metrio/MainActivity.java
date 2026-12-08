@@ -1,4 +1,4 @@
-package com.mt.controlegastos;
+package com.mt.metrio;
 
 import com.getcapacitor.BridgeActivity;
 

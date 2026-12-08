@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">Metrio</string>
     <string name="title_activity_main">Metrio</string>
-    <string name="package_name">com.mt.controledegastos</string>
-    <string name="custom_url_scheme">com.mt.controledegastos</string>
+    <string name="package_name">com.mt.metrio</string>
+    <string name="custom_url_scheme">com.mt.metrio</string>
 </resources>
